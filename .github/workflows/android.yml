@@ -33,12 +33,14 @@ jobs:
       - name: Install Android SDK packages and accept licenses
         shell: bash
         run: |
+          set +o pipefail
           SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then
             SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager"
           fi
-          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          yes | "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          (yes || true) | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          (yes || true) | "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0" || true
+          set -o pipefail
 
       - name: Prepare debug.keystore for debugConfig signing
         shell: bash
